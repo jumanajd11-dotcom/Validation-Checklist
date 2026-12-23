@@ -130,15 +130,20 @@ public class EmployeeController {
         return ResponseEntity.status(200).body(resultLeave);
     }
 
-    //point 9:Promote employee
-    @PutMapping("/promote/{id}/{position}")
-    public ResponseEntity<?> promoteEmployee(@PathVariable Integer id, @PathVariable String position){
-        if(!position.equals("supervisor")){
-            return ResponseEntity.status(400).body(new ApiResponse("Position must be supervisor"));
+//point 9:Promote employee
+    @PutMapping("/promote/{supervisorId}/{employeeId}")
+    public ResponseEntity<?> promoteEmployee(@PathVariable Integer supervisorId, @PathVariable Integer employeeId){
+        boolean isSupervisor = false;
+        for(Employee employee : employees){
+            if(employee.getId().equals(supervisorId) && employee.getPosition().equals("supervisor")){
+                isSupervisor = true;
+            }
+        }
+        if(!isSupervisor){
+            return ResponseEntity.status(400).body(new ApiResponse("Only supervisor can promote employee"));
         }
         for(Employee employee : employees){
-            if(employee.getId().equals(id)){
-
+            if(employee.getId().equals(employeeId)){
                 if(employee.getPosition().equals("coordinator")){
                     if(employee.getAge() < 30){
                         return ResponseEntity.status(400).body(new ApiResponse("Employee age must be at least 30"));
